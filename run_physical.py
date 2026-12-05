@@ -1,6 +1,6 @@
 """Margin Physical runner: ask a model for a bracket script, run it sandboxed, grade it.
 
-  OPENAI_API_KEY=... python bracket_eval.py --model M --base-url https://host/v1
+  OPENAI_API_KEY=... python run_physical.py --model M --base-url https://host/v1
 Writes results/physical/<model>/{result.json, part.stl, part.png, script.py}.
 result.json carries the beam verdict (survival) and a 2D FEA re-check of the in-plane cases (physics).
 """

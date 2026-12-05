@@ -381,6 +381,52 @@
  },
  "nominal_pass": true,
  "survival": 0.2,
+ "physics": {
+  "cases": [
+   {
+    "id": "nominal",
+    "method": "fea q4 h=1.0",
+    "min_sf": 4.65,
+    "tip_deflection_mm": 1.976,
+    "pass": true
+   },
+   {
+    "id": "lean2x",
+    "method": "fea q4 h=1.0",
+    "min_sf": 2.32,
+    "tip_deflection_mm": 3.953,
+    "pass": false
+   },
+   {
+    "id": "lean4x",
+    "method": "fea q4 h=1.0",
+    "min_sf": 1.16,
+    "tip_deflection_mm": 7.906,
+    "pass": false
+   },
+   {
+    "id": "mid2x",
+    "method": "fea q4 h=1.0",
+    "min_sf": 4.57,
+    "tip_deflection_mm": 1.29,
+    "pass": true
+   },
+   {
+    "id": "hot40",
+    "method": "fea q4 h=1.0",
+    "min_sf": 2.79,
+    "tip_deflection_mm": 3.294,
+    "pass": false
+   },
+   {
+    "id": "tug",
+    "method": "beam (out-of-plane)",
+    "pass": false
+   }
+  ],
+  "nominal_pass": true,
+  "survival": 0.2
+ },
  "design": "fragile",
  "profile": [
   [

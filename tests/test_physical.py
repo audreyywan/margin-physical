@@ -1,7 +1,7 @@
 import runpy, os
 import pytest
 from physical.checker import evaluate, section_props, cut, BRIEF
-from bracket_eval import grade_script, run_sandboxed
+from run_physical import grade_script, run_sandboxed
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
