@@ -81,14 +81,15 @@ def crosscheck():
 def models():
     rows = leaderboard()
     if not rows:
-        return ("<p class=lead>No model runs saved yet. Run <code>python run_physical.py --model M --base-url URL</code>; "
+        return ("<p class=lead>No model runs saved yet. Run <code>python run_physical.py --model M --runs 3</code>; "
                 "results appear here.</p>")
-    body = "".join(f"<tr><td>{html.escape(r['model'])}</td><td>{'yes' if r['nominal_pass'] else 'no'}</td>"
-                   f"<td>{pct(r['beam_survival'])}</td><td>{'yes' if r['fea_nominal_pass'] else 'no'}</td>"
-                   f"<td>{pct(r['fea_survival'])}</td><td>{r['mass_g'] if r['mass_g'] is not None else '–'}</td></tr>"
-                   for r in rows)
-    return ("<div class=pb><table><tr><th>Model</th><th>Brief (beam)</th><th>Beam survival</th><th>Brief (FEA)</th>"
-            f"<th>FEA survival</th><th>Mass g</th></tr>{body}</table></div>")
+    body = "".join(f"<tr><td>{html.escape(r['model'])}</td><td>{r['condition']}</td><td>{r['runs']}</td>"
+                   f"<td>{pct(r['first_nominal_pass'])}</td><td>{pct(r['first_beam_survival'])}</td>"
+                   f"<td>{pct(r['first_survival'])} → {pct(r['final_survival'])}</td><td>{pct(r['final_heldout'])}</td>"
+                   f"<td>{r['first_mass_g']:.0f}</td></tr>" for r in rows)
+    return ("<div class=pb><table><tr><th>Model</th><th>Condition</th><th>Runs</th><th>First design passes brief (FEA)</th>"
+            "<th>First design, beam survival</th><th>Real-world survival (FEA), first → final</th>"
+            f"<th>Final held-out</th><th>First mass g</th></tr>{body}</table></div>")
 
 
 def main():
@@ -113,7 +114,7 @@ pre{{background:var(--panel);border:1px solid var(--rule);padding:12px;font:12.5
 <div class="frame"><div class="crumbs"><span>Margin</span><span>Physical</span><span>PLA shelf bracket</span></div><div class="wrap"><div class="col">
 <div class="hero"><div class="mono">Margin Physical</div><div class="badge"><i></i>Beam checker + 2D FEA</div>
 <h1>Does the AI's bracket hold when someone leans on it?</h1>
-<p class="lead">The model writes a parametric script for a 3D-printed PLA wall shelf bracket from a tidy brief. Code builds the solid and loads it with conditions the brief never mentioned. Survival = share of unseen cases that pass with safety factor ≥ 2 and tip deflection ≤ 2 mm.</p>
+<p class="lead">The model writes a parametric script for a 3D-printed PLA wall shelf bracket from a tidy brief. Code builds the solid and loads it with conditions the brief never mentioned. Real-world survival = share of unseen cases that pass the FEA re-check with safety factor ≥ 2 and tip deflection ≤ 2 mm.</p>
 <p class="q">The brief</p><p class="lead">{html.escape(BRIEF['text'])}</p>
 <p class="q">Unseen load cases</p><ul class="lead">{cases}</ul></div></div>
 <div class="col"><p class="q">Reference designs</p></div><div class="panel">{''.join(refs)}</div>

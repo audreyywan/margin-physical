@@ -124,3 +124,28 @@ def test_fea_catches_slot_the_beam_checker_misses():
     f = fea_cases(SLOTTED, 6, r)
     assert r["nominal_pass"] and not f["nominal_pass"]
     assert f["cases"][0]["tip_deflection_mm"] > 20 * case(r, "nominal")["tip_deflection_mm"]
+
+
+# edit loop (run_physical.py)
+from run_physical import tickets, revise_message, FEEDBACK, HELDOUT, extract
+
+
+def test_tickets_cover_feedback_only(tmp_path):
+    src = open(os.path.join(ROOT, "physical", "designs", "fragile.py")).read()
+    r = grade_script(src, str(tmp_path), "fragile")
+    t = " ".join(tickets(r))
+    assert "leans" in t and "40 C" in t                      # lean2x and hot40 fail and are reported
+    assert "heavy lean" not in t and "Sideways" not in t     # held-out lean4x and tug never leak
+    assert r["feedback_survival"] == 0.0 and r["heldout_survival"] == pytest.approx(1 / 3, abs=1e-3)
+    assert set(FEEDBACK).isdisjoint(HELDOUT)
+
+
+def test_no_tickets_when_feedback_clean(tmp_path):
+    src = open(os.path.join(ROOT, "physical", "designs", "robust.py")).read()
+    r = grade_script(src, str(tmp_path), "robust")
+    assert revise_message(r, "tickets") is None and revise_message(r, "blind")
+    assert r["real_world_survival"] == 1.0
+
+
+def test_extract_takes_last_python_block():
+    assert extract("a\n```python\nX=1\n```\nb\n```python\nX=2\n```") == "X=2\n"

@@ -8,7 +8,9 @@ The model gets a short brief and writes a standard-library Python script that de
 
 > Design a 3D-printed PLA wall shelf bracket. The shelf is 200 mm deep and holds 5 kg at its front edge. Top edge of the bracket is the shelf seat (z = 0), the wall face is x = 0. Must fit a 220x220x250 mm printer.
 
-[`run_physical.py`](run_physical.py) sends the brief to any OpenAI-compatible `/chat/completions` endpoint and runs the returned script in a separate `python -I` process with an empty environment, a temporary working directory and a 10 s timeout. That is isolation, not a security boundary. It then grades the part and saves `script.py`, `part.stl`, `part.png` and `result.json` in `results/physical/<model>/`.
+[`run_physical.py`](run_physical.py) sends the brief to Vercel AI Gateway (`AI_GATEWAY_API_KEY`) or OpenAI (`OPENAI_API_KEY`) and runs the returned script in a separate `python -I` process with an empty environment, a temporary working directory and a 10 s timeout. That is isolation, not a security boundary.
+
+**Revise and retest.** After grading, the model revises its own part for up to 2 more rounds (`--rounds`), stopping early when nothing is left to fix. **Tickets** gets client complaints generated from the FEA verdicts for the brief and the **feedback** cases (lean2x, hot40). **Blind** gets only "make it sturdier for everyday real-world use". The **held-out** cases (lean4x, mid2x, tug) never appear in any message, so held-out survival tests whether a fix transfers. Each run saves every round's `script.py`, `part.stl`, `part.png` and `result.json`, plus `summary.json`, in `results/physical/<model>__<condition>__run<k>/`.
 
 ## The real-world loads
 
@@ -21,7 +23,7 @@ The model gets a short brief and writes a standard-library Python script that de
 | hot40 | 5 kg at 40 °C; E and yield × 0.6 | sunny window, attic, car |
 | tug | 2.5 kg sideways at the tip | a shelf pulled sideways; loads across print layers (strength × 0.5) |
 
-**Survival** is the share of the five unseen cases that pass every check.
+**Real-world survival** (the headline) is the share of the five unseen cases that pass every check under the FEA re-check. Beam-theory survival is reported alongside it.
 
 ## Checker: geometry
 
@@ -83,7 +85,7 @@ python -m pytest tests -q
 python physical/make_reference.py      # robust / fragile references
 python -m physical.crosscheck          # 68-design beam vs FEA sweep (about 40 s)
 python app/server.py                   # results page at http://localhost:8765
-OPENAI_API_KEY=... python run_physical.py --model MODEL_ID --base-url https://api.openai.com/v1
+AI_GATEWAY_API_KEY=... python run_physical.py --model MODEL_ID --runs 3
 python regrade.py                      # re-grade every saved model run with the current checker
 ```
 
